@@ -7,7 +7,351 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css" />
+<style>
+/* ============ Tokens ============ */
+:root{
+  --ink: #1B2430;
+  --ink-soft: #5B6472;
+  --paper: #F7F8FA;
+  --panel: #FFFFFF;
+  --line: #E3E6EC;
+  --brand: #4C5FD5;
+  --brand-soft: #EEF0FD;
+  --free: #1F9D6E;
+  --free-soft: #E7F7EF;
+  --busy: #E4572E;
+  --busy-soft: #FDECE6;
+  --now-line: #E4572E;
+
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  --radius: 10px;
+  --shadow: 0 1px 2px rgba(27,36,48,0.04), 0 8px 24px rgba(27,36,48,0.06);
+}
+
+*{ box-sizing: border-box; }
+html,body{ height:100%; }
+body{
+  margin:0;
+  font-family: var(--font-body);
+  background: var(--paper);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+button{ font-family: inherit; cursor:pointer; }
+:focus-visible{ outline: 2px solid var(--brand); outline-offset: 2px; }
+
+/* ============ Layout ============ */
+.app{
+  display:grid;
+  grid-template-columns: 280px 1fr;
+  min-height:100vh;
+}
+
+/* ============ Sidebar ============ */
+.status-rail{
+  background: var(--panel);
+  border-right: 1px solid var(--line);
+  padding: 28px 22px;
+  display:flex;
+  flex-direction:column;
+  gap:18px;
+}
+.brand{ display:flex; align-items:center; gap:10px; }
+.brand-mark{ color: var(--brand); font-size: 20px; }
+.brand-name{ font-family: var(--font-display); font-weight:700; font-size:17px; line-height:1.2; }
+.brand-sub{ font-size:12px; color: var(--ink-soft); }
+
+.status-pill{
+  display:flex; align-items:center; gap:8px;
+  padding:10px 14px;
+  border-radius: 999px;
+  font-weight:600; font-size:14px;
+  width:fit-content;
+}
+.status-dot{ width:8px; height:8px; border-radius:50%; }
+.status-pill--free{ background: var(--free-soft); color:#0F6B44; }
+.status-pill--free .status-dot{ background: var(--free); }
+.status-pill--busy{ background: var(--busy-soft); color:#A13C1E; }
+.status-pill--busy .status-dot{ background: var(--busy); }
+.status-pill--loading{ background:#F0F1F4; color: var(--ink-soft); }
+.status-pill--loading .status-dot{ background:#B7BCC6; }
+
+.status-detail{ font-size:13px; color: var(--ink-soft); margin-top:-10px; }
+
+.btn-primary{
+  background: var(--brand);
+  color:#fff;
+  border:none;
+  padding:11px 16px;
+  border-radius: var(--radius);
+  font-weight:600;
+  font-size:14px;
+  transition: transform .12s ease, background .12s ease;
+}
+.btn-primary:hover{ background:#3E4FC2; }
+.btn-primary:active{ transform: scale(0.98); }
+
+.btn-secondary{
+  background: transparent;
+  border:1px solid var(--line);
+  color: var(--ink);
+  padding:10px 16px;
+  border-radius: var(--radius);
+  font-weight:600; font-size:14px;
+}
+.btn-secondary:hover{ background:#F2F3F6; }
+
+.btn-danger{
+  background: var(--busy-soft);
+  color:#A13C1E;
+  border:1px solid #F3C7B8;
+  padding:10px 16px;
+  border-radius: var(--radius);
+  font-weight:600; font-size:14px;
+  width:100%;
+}
+.btn-danger:hover{ background:#FBDFD4; }
+
+.rail-divider{ height:1px; background: var(--line); margin:4px 0; }
+
+.rail-title{ font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-soft); font-weight:600; margin-bottom:6px; }
+.rail-value{ font-family: var(--font-mono); font-size:14px; }
+
+.upcoming-list{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px; }
+.upcoming-item{
+  padding:10px 12px;
+  background: var(--paper);
+  border:1px solid var(--line);
+  border-radius:8px;
+}
+.upcoming-item-title{ font-weight:600; font-size:13px; margin-bottom:2px; }
+.upcoming-item-meta{ font-size:12px; color: var(--ink-soft); font-family: var(--font-mono); }
+.upcoming-empty{ font-size:13px; color: var(--ink-soft); }
+
+.rail-footer{ margin-top:auto; font-size:11px; color:#9BA2AE; }
+
+/* ============ Board ============ */
+.board{ display:flex; flex-direction:column; min-width:0; }
+
+.board-header{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:22px 28px;
+  border-bottom:1px solid var(--line);
+  gap:16px;
+}
+.nav-controls{ display:flex; align-items:center; gap:8px; }
+.icon-btn{
+  width:32px; height:32px;
+  border-radius:8px;
+  border:1px solid var(--line);
+  background:#fff;
+  font-size:18px;
+  display:flex; align-items:center; justify-content:center;
+  color: var(--ink-soft);
+}
+.icon-btn:hover{ background:#F2F3F6; color: var(--ink); }
+.today-btn{
+  border:1px solid var(--line);
+  background:#fff;
+  padding:6px 14px;
+  border-radius:8px;
+  font-size:13px;
+  font-weight:600;
+  color: var(--ink);
+}
+.today-btn:hover{ background:#F2F3F6; }
+
+.range-label{
+  font-family: var(--font-display);
+  font-size:19px;
+  font-weight:600;
+  margin:0;
+  text-transform: capitalize;
+}
+
+.view-toggle{ display:flex; background: var(--paper); border:1px solid var(--line); border-radius:8px; padding:3px; }
+.view-toggle-btn{
+  border:none; background:transparent; padding:6px 14px;
+  font-size:13px; font-weight:600; color: var(--ink-soft);
+  border-radius:6px;
+}
+.view-toggle-btn.is-active{ background:#fff; color: var(--ink); box-shadow: var(--shadow); }
+
+.grid-scroll{ flex:1; overflow:auto; padding: 20px 28px 40px; }
+
+/* ============ Calendar grid ============ */
+.calendar-grid{
+  display:grid;
+  grid-template-columns: 64px 1fr;
+  border:1px solid var(--line);
+  border-radius: 12px;
+  overflow:hidden;
+  background:#fff;
+  min-width: 560px;
+}
+
+.day-columns{
+  display:grid;
+  grid-auto-flow:column;
+  grid-auto-columns: minmax(160px, 1fr);
+}
+
+.day-header-row{
+  grid-column: 1 / -1;
+  display:grid;
+  grid-template-columns: 64px 1fr;
+  border-bottom:1px solid var(--line);
+  position:sticky; top:0; background:#fff; z-index:3;
+}
+.day-header-spacer{ border-right:1px solid var(--line); }
+.day-headers{ display:grid; grid-auto-flow:column; grid-auto-columns: minmax(160px, 1fr); }
+.day-header{
+  padding:12px 14px;
+  border-right:1px solid var(--line);
+  text-align:left;
+}
+.day-header:last-child{ border-right:none; }
+.day-header-dow{ font-size:11px; text-transform:uppercase; letter-spacing:.05em; color: var(--ink-soft); font-weight:600; }
+.day-header-date{ font-family: var(--font-display); font-weight:600; font-size:15px; margin-top:2px; }
+.day-header.is-today .day-header-date{ color: var(--brand); }
+
+.time-col{
+  display:flex; flex-direction:column;
+  border-right:1px solid var(--line);
+}
+.time-slot-label{
+  height:56px;
+  font-family: var(--font-mono);
+  font-size:11px;
+  color: var(--ink-soft);
+  padding:4px 8px 0 0;
+  text-align:right;
+  border-bottom:1px solid #F0F1F4;
+}
+
+.day-body{ position:relative; border-right:1px solid var(--line); }
+.day-body:last-child{ border-right:none; }
+.slot-cell{
+  height:56px;
+  border-bottom:1px solid #F0F1F4;
+}
+.slot-cell:hover{ background: var(--brand-soft); cursor:pointer; }
+
+.reservation-block{
+  position:absolute;
+  left:4px; right:4px;
+  background: var(--brand);
+  color:#fff;
+  border-radius:8px;
+  padding:6px 9px;
+  font-size:12px;
+  overflow:hidden;
+  box-shadow: 0 2px 6px rgba(76,95,213,0.35);
+  cursor:pointer;
+  transition: filter .1s ease;
+}
+.reservation-block:hover{ filter: brightness(1.06); }
+.reservation-block-title{ font-weight:600; line-height:1.25; }
+.reservation-block-meta{ font-family: var(--font-mono); font-size:10.5px; opacity:.9; margin-top:2px; }
+
+.now-indicator{
+  position:absolute;
+  left:0; right:0;
+  height:2px;
+  background: var(--now-line);
+  z-index:2;
+  pointer-events:none;
+}
+.now-indicator::before{
+  content:'';
+  position:absolute; left:-4px; top:-3px;
+  width:8px; height:8px; border-radius:50%;
+  background: var(--now-line);
+}
+
+/* ============ Modal ============ */
+.modal-overlay{
+  position:fixed; inset:0;
+  background: rgba(27,36,48,0.45);
+  display:none;
+  align-items:center; justify-content:center;
+  z-index:50;
+  padding:20px;
+}
+.modal-overlay.is-open{ display:flex; }
+
+.modal{
+  background:#fff;
+  border-radius:14px;
+  width:100%; max-width:420px;
+  box-shadow: 0 20px 60px rgba(27,36,48,0.25);
+  max-height: 90vh;
+  overflow:auto;
+}
+.modal--sm{ max-width:360px; }
+
+.modal-head{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:18px 20px;
+  border-bottom:1px solid var(--line);
+}
+.modal-head h2{ font-family: var(--font-display); font-size:17px; margin:0; }
+
+.modal-form{ padding:20px; display:flex; flex-direction:column; gap:14px; }
+.field{ display:flex; flex-direction:column; gap:6px; font-size:13px; font-weight:600; color: var(--ink-soft); }
+.field input, .field select{
+  font-family: inherit;
+  font-size:14px;
+  padding:9px 11px;
+  border-radius:8px;
+  border:1px solid var(--line);
+  color: var(--ink);
+  background:#fff;
+}
+.field input:focus, .field select:focus{ border-color: var(--brand); }
+.field-row{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+
+.form-error{
+  background: var(--busy-soft);
+  color:#A13C1E;
+  border:1px solid #F3C7B8;
+  padding:9px 11px;
+  border-radius:8px;
+  font-size:13px;
+  margin:0;
+}
+
+.modal-actions{ display:flex; justify-content:flex-end; gap:10px; margin-top:4px; }
+
+.detail-row{
+  display:flex; justify-content:space-between; align-items:center;
+  padding:8px 0;
+  border-bottom:1px solid #F0F1F4;
+  font-size:13px;
+}
+.detail-row span{ color: var(--ink-soft); }
+
+/* ============ Responsive ============ */
+@media (max-width: 860px){
+  .app{ grid-template-columns: 1fr; }
+  .status-rail{
+    flex-direction:row; flex-wrap:wrap; align-items:center;
+    border-right:none; border-bottom:1px solid var(--line);
+    padding:16px 18px;
+  }
+  .rail-block, .rail-divider, .rail-footer{ display:none; }
+  .board-header{ padding:16px; flex-wrap:wrap; }
+  .grid-scroll{ padding:14px; }
+}
+
+@media (prefers-reduced-motion: reduce){
+  *{ transition:none !important; }
+}
+
+  </style>
 </head>
 <body>
 
@@ -139,7 +483,426 @@
   </div>
 
   <!-- Firebase SDK (modular, vía CDN) -->
-  <script type="module" src="firebase-config.js"></script>
-  <script type="module" src="app.js"></script>
+  <script type="module">
+    // ============================================================
+    // CONFIGURACIÓN DE FIREBASE — completa esto con tus datos
+    // ============================================================
+    // 1. Ve a https://console.firebase.google.com
+    // 2. Crea un proyecto (gratis) y dentro de él crea una app "Web".
+    // 3. Copia el objeto de configuración que te da Firebase y
+    //    pégalo reemplazando los valores de abajo.
+    // 4. Activa "Firestore Database" en la consola antes de usar la app.
+    // Instrucciones completas en README.md
+    // ============================================================
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getFirestore } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "TU_API_KEY",
+      authDomain: "TU_PROYECTO.firebaseapp.com",
+      projectId: "TU_PROYECTO",
+      storageBucket: "TU_PROYECTO.appspot.com",
+      messagingSenderId: "TU_SENDER_ID",
+      appId: "TU_APP_ID"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+import {
+  collection, addDoc, deleteDoc, doc, onSnapshot, query, orderBy
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+/* ============ Configuración ============ */
+const OFFICE_START_HOUR = 8;   // 8:00 AM
+const OFFICE_END_HOUR   = 18;  // 6:00 PM
+const SLOT_MINUTES      = 30;
+const ROOM_NAME         = "Sala Norte";
+
+const DOW = ["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
+const MONTHS = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+
+/* ============ Estado ============ */
+let currentDate = startOfDay(new Date());
+let viewMode = "day"; // "day" | "three"
+let reservations = []; // caché local, sincronizada con Firestore
+
+/* ============ Utilidades de fecha/hora ============ */
+function startOfDay(d){ const x = new Date(d); x.setHours(0,0,0,0); return x; }
+function addDays(d, n){ const x = new Date(d); x.setDate(x.getDate()+n); return x; }
+function toISODate(d){
+  const y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,"0"), day=String(d.getDate()).padStart(2,"0");
+  return `${y}-${m}-${day}`;
+}
+function minutesFromMidnight(hhmm){
+  const [h,m] = hhmm.split(":").map(Number);
+  return h*60+m;
+}
+function timeLabel(hour, minute){
+  const period = hour >= 12 ? "PM" : "AM";
+  let h12 = hour % 12; if(h12===0) h12=12;
+  return `${h12}:${String(minute).padStart(2,"0")} ${period}`;
+}
+function hhmm(hour, minute){ return `${String(hour).padStart(2,"0")}:${String(minute).padStart(2,"0")}`; }
+function isSameDate(a,b){ return toISODate(a)===toISODate(b); }
+
+function buildTimeSlots(){
+  const slots = [];
+  for(let h=OFFICE_START_HOUR; h<OFFICE_END_HOUR; h++){
+    for(let m=0; m<60; m+=SLOT_MINUTES){
+      slots.push({ hour:h, minute:m });
+    }
+  }
+  return slots;
+}
+const TIME_SLOTS = buildTimeSlots();
+const TOTAL_MINUTES = (OFFICE_END_HOUR - OFFICE_START_HOUR) * 60;
+const SLOT_HEIGHT = 56; // debe coincidir con .slot-cell / .time-slot-label en style.css
+
+/* ============ Elementos DOM ============ */
+const calendarGrid   = document.getElementById("calendarGrid");
+const rangeLabel      = document.getElementById("rangeLabel");
+const prevBtn          = document.getElementById("prevBtn");
+const nextBtn          = document.getElementById("nextBtn");
+const todayBtn         = document.getElementById("todayBtn");
+const viewDayBtn       = document.getElementById("viewDayBtn");
+const viewThreeBtn     = document.getElementById("viewThreeBtn");
+
+const statusPill   = document.getElementById("statusPill");
+const statusLabel  = document.getElementById("statusLabel");
+const statusDetail = document.getElementById("statusDetail");
+const upcomingList = document.getElementById("upcomingList");
+
+const newReservationBtn = document.getElementById("newReservationBtn");
+const modalOverlay      = document.getElementById("modalOverlay");
+const closeModalBtn     = document.getElementById("closeModalBtn");
+const cancelModalBtn    = document.getElementById("cancelModalBtn");
+const reservationForm   = document.getElementById("reservationForm");
+const fieldTitle        = document.getElementById("fieldTitle");
+const fieldRequester    = document.getElementById("fieldRequester");
+const fieldDate         = document.getElementById("fieldDate");
+const fieldStart        = document.getElementById("fieldStart");
+const fieldEnd          = document.getElementById("fieldEnd");
+const formError         = document.getElementById("formError");
+
+const detailOverlay     = document.getElementById("detailOverlay");
+const closeDetailBtn    = document.getElementById("closeDetailBtn");
+const detailRequester   = document.getElementById("detailRequester");
+const detailDate        = document.getElementById("detailDate");
+const detailTime        = document.getElementById("detailTime");
+const deleteReservationBtn = document.getElementById("deleteReservationBtn");
+
+let activeDetailId = null;
+
+/* ============ Firestore: escucha en tiempo real ============ */
+const reservationsRef = collection(db, "reservations");
+const reservationsQuery = query(reservationsRef, orderBy("date"), orderBy("startTime"));
+
+onSnapshot(reservationsQuery, (snapshot) => {
+  reservations = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+  renderAll();
+}, (error) => {
+  statusLabel.textContent = "Error de conexión";
+  statusDetail.textContent = "Revisa la configuración de Firebase (ver README).";
+  console.error(error);
+});
+
+/* ============ Render principal ============ */
+function renderAll(){
+  renderStatus();
+  renderUpcoming();
+  renderCalendar();
+}
+
+function visibleDays(){
+  const count = viewMode === "day" ? 1 : 3;
+  return Array.from({length: count}, (_, i) => addDays(currentDate, i));
+}
+
+function renderRangeLabel(){
+  const days = visibleDays();
+  if(days.length === 1){
+    const d = days[0];
+    rangeLabel.textContent = `${DOW[d.getDay()]}, ${d.getDate()} de ${MONTHS[d.getMonth()]}`;
+  } else {
+    const first = days[0], last = days[days.length-1];
+    const sameMonth = first.getMonth() === last.getMonth();
+    rangeLabel.textContent = sameMonth
+      ? `${first.getDate()} – ${last.getDate()} de ${MONTHS[first.getMonth()]}`
+      : `${first.getDate()} ${MONTHS[first.getMonth()]} – ${last.getDate()} ${MONTHS[last.getMonth()]}`;
+  }
+}
+
+function renderCalendar(){
+  renderRangeLabel();
+  const days = visibleDays();
+  const today = startOfDay(new Date());
+
+  calendarGrid.innerHTML = "";
+
+  // --- fila de encabezados ---
+  const headerRow = document.createElement("div");
+  headerRow.className = "day-header-row";
+  const spacer = document.createElement("div");
+  spacer.className = "day-header-spacer";
+  headerRow.appendChild(spacer);
+
+  const headers = document.createElement("div");
+  headers.className = "day-headers";
+  days.forEach(d => {
+    const h = document.createElement("div");
+    h.className = "day-header" + (isSameDate(d, today) ? " is-today" : "");
+    h.innerHTML = `<div class="day-header-dow">${DOW[d.getDay()]}</div><div class="day-header-date">${d.getDate()} ${MONTHS[d.getMonth()].slice(0,3)}</div>`;
+    headers.appendChild(h);
+  });
+  headerRow.appendChild(headers);
+  calendarGrid.appendChild(headerRow);
+
+  // --- columna de horas ---
+  const timeCol = document.createElement("div");
+  timeCol.className = "time-col";
+  TIME_SLOTS.forEach(s => {
+    const label = document.createElement("div");
+    label.className = "time-slot-label";
+    if(s.minute === 0) label.textContent = timeLabel(s.hour, s.minute);
+    timeCol.appendChild(label);
+  });
+  calendarGrid.appendChild(timeCol);
+
+  // --- columnas de días ---
+  const dayColumns = document.createElement("div");
+  dayColumns.className = "day-columns";
+
+  days.forEach(d => {
+    const body = document.createElement("div");
+    body.className = "day-body";
+    body.style.height = `${TIME_SLOTS.length * SLOT_HEIGHT}px`;
+
+    TIME_SLOTS.forEach(s => {
+      const cell = document.createElement("div");
+      cell.className = "slot-cell";
+      cell.addEventListener("click", () => openNewReservationModal(d, s));
+      body.appendChild(cell);
+    });
+
+    // línea de "ahora"
+    if(isSameDate(d, new Date())){
+      const now = new Date();
+      const mins = now.getHours()*60+now.getMinutes() - OFFICE_START_HOUR*60;
+      if(mins >= 0 && mins <= TOTAL_MINUTES){
+        const line = document.createElement("div");
+        line.className = "now-indicator";
+        line.style.top = `${(mins/30)*SLOT_HEIGHT}px`;
+        body.appendChild(line);
+      }
+    }
+
+    // bloques de reserva para este día
+    const dayISO = toISODate(d);
+    reservations
+      .filter(r => r.date === dayISO)
+      .forEach(r => {
+        const startMin = minutesFromMidnight(r.startTime) - OFFICE_START_HOUR*60;
+        const endMin   = minutesFromMidnight(r.endTime) - OFFICE_START_HOUR*60;
+        const top = (startMin/30) * SLOT_HEIGHT;
+        const height = ((endMin-startMin)/30) * SLOT_HEIGHT - 4;
+
+        const block = document.createElement("div");
+        block.className = "reservation-block";
+        block.style.top = `${top}px`;
+        block.style.height = `${Math.max(height, 24)}px`;
+        block.innerHTML = `<div class="reservation-block-title">${escapeHTML(r.title)}</div><div class="reservation-block-meta">${timeLabel(...r.startTime.split(":").map(Number))} – ${timeLabel(...r.endTime.split(":").map(Number))}</div>`;
+        block.addEventListener("click", (e) => { e.stopPropagation(); openDetailModal(r); });
+        body.appendChild(block);
+      });
+
+    dayColumns.appendChild(body);
+  });
+
+  calendarGrid.appendChild(dayColumns);
+}
+
+function renderStatus(){
+  const now = new Date();
+  const todayISO = toISODate(now);
+  const nowHHMM = hhmm(now.getHours(), now.getMinutes());
+
+  const current = reservations.find(r =>
+    r.date === todayISO && r.startTime <= nowHHMM && r.endTime > nowHHMM
+  );
+
+  if(current){
+    statusPill.className = "status-pill status-pill--busy";
+    statusLabel.textContent = "Ocupado ahora";
+    statusDetail.textContent = `${current.title} · hasta ${timeLabel(...current.endTime.split(":").map(Number))}`;
+  } else {
+    statusPill.className = "status-pill status-pill--free";
+    statusLabel.textContent = "Disponible ahora";
+    statusDetail.textContent = "El salón está libre en este momento.";
+  }
+}
+
+function renderUpcoming(){
+  const now = new Date();
+  const todayISO = toISODate(now);
+  const nowHHMM = hhmm(now.getHours(), now.getMinutes());
+
+  const upcoming = reservations
+    .filter(r => r.date > todayISO || (r.date === todayISO && r.endTime > nowHHMM))
+    .slice(0, 5);
+
+  upcomingList.innerHTML = "";
+  if(upcoming.length === 0){
+    upcomingList.innerHTML = `<li class="upcoming-empty">Sin reservas próximas</li>`;
+    return;
+  }
+  upcoming.forEach(r => {
+    const li = document.createElement("li");
+    li.className = "upcoming-item";
+    const d = new Date(r.date + "T00:00:00");
+    const dayText = r.date === todayISO ? "Hoy" : `${DOW[d.getDay()].slice(0,3)} ${d.getDate()}`;
+    li.innerHTML = `<div class="upcoming-item-title">${escapeHTML(r.title)}</div><div class="upcoming-item-meta">${dayText} · ${timeLabel(...r.startTime.split(":").map(Number))}–${timeLabel(...r.endTime.split(":").map(Number))}</div>`;
+    upcomingList.appendChild(li);
+  });
+}
+
+function escapeHTML(str){
+  const div = document.createElement("div");
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+/* ============ Navegación ============ */
+prevBtn.addEventListener("click", () => {
+  currentDate = addDays(currentDate, viewMode === "day" ? -1 : -3);
+  renderCalendar();
+});
+nextBtn.addEventListener("click", () => {
+  currentDate = addDays(currentDate, viewMode === "day" ? 1 : 3);
+  renderCalendar();
+});
+todayBtn.addEventListener("click", () => {
+  currentDate = startOfDay(new Date());
+  renderCalendar();
+});
+viewDayBtn.addEventListener("click", () => setView("day"));
+viewThreeBtn.addEventListener("click", () => setView("three"));
+
+function setView(mode){
+  viewMode = mode;
+  viewDayBtn.classList.toggle("is-active", mode==="day");
+  viewThreeBtn.classList.toggle("is-active", mode==="three");
+  renderCalendar();
+}
+
+/* ============ Modal: nueva reserva ============ */
+function populateTimeSelects(){
+  [fieldStart, fieldEnd].forEach(sel => sel.innerHTML = "");
+  TIME_SLOTS.forEach(s => {
+    const opt1 = document.createElement("option");
+    opt1.value = hhmm(s.hour, s.minute);
+    opt1.textContent = timeLabel(s.hour, s.minute);
+    fieldStart.appendChild(opt1);
+  });
+  // fin: incluye también la hora de cierre de oficina
+  [...TIME_SLOTS, {hour: OFFICE_END_HOUR, minute:0}].forEach(s => {
+    const opt2 = document.createElement("option");
+    opt2.value = hhmm(s.hour, s.minute);
+    opt2.textContent = timeLabel(s.hour, s.minute);
+    fieldEnd.appendChild(opt2);
+  });
+}
+populateTimeSelects();
+
+function openNewReservationModal(date, slot){
+  formError.hidden = true;
+  reservationForm.reset();
+  fieldDate.value = toISODate(date || currentDate);
+  if(slot){
+    fieldStart.value = hhmm(slot.hour, slot.minute);
+    const endMin = slot.hour*60 + slot.minute + SLOT_MINUTES;
+    fieldEnd.value = hhmm(Math.floor(endMin/60), endMin%60);
+  }
+  modalOverlay.classList.add("is-open");
+  fieldTitle.focus();
+}
+
+newReservationBtn.addEventListener("click", () => openNewReservationModal(currentDate, null));
+closeModalBtn.addEventListener("click", () => modalOverlay.classList.remove("is-open"));
+cancelModalBtn.addEventListener("click", () => modalOverlay.classList.remove("is-open"));
+modalOverlay.addEventListener("click", (e) => { if(e.target === modalOverlay) modalOverlay.classList.remove("is-open"); });
+
+reservationForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  formError.hidden = true;
+
+  const title = fieldTitle.value.trim();
+  const requester = fieldRequester.value.trim();
+  const date = fieldDate.value;
+  const startTime = fieldStart.value;
+  const endTime = fieldEnd.value;
+
+  if(endTime <= startTime){
+    showFormError("La hora de fin debe ser posterior a la hora de inicio.");
+    return;
+  }
+  if(startTime < hhmm(OFFICE_START_HOUR,0) || endTime > hhmm(OFFICE_END_HOUR,0)){
+    showFormError("El horario debe estar dentro de 8:00 AM – 6:00 PM.");
+    return;
+  }
+
+  const overlap = reservations.some(r =>
+    r.date === date && startTime < r.endTime && endTime > r.startTime
+  );
+  if(overlap){
+    showFormError("Ese horario ya está reservado. Elige otro horario.");
+    return;
+  }
+
+  try{
+    await addDoc(reservationsRef, {
+      title, requester, date, startTime, endTime,
+      createdAt: Date.now()
+    });
+    modalOverlay.classList.remove("is-open");
+  } catch(err){
+    console.error(err);
+    showFormError("No se pudo guardar la reserva. Intenta de nuevo.");
+  }
+});
+
+function showFormError(msg){
+  formError.textContent = msg;
+  formError.hidden = false;
+}
+
+/* ============ Modal: detalle / cancelar reserva ============ */
+function openDetailModal(r){
+  activeDetailId = r.id;
+  document.getElementById("detailTitle").textContent = r.title;
+  detailRequester.textContent = r.requester || "—";
+  const d = new Date(r.date + "T00:00:00");
+  detailDate.textContent = `${DOW[d.getDay()]}, ${d.getDate()} de ${MONTHS[d.getMonth()]}`;
+  detailTime.textContent = `${timeLabel(...r.startTime.split(":").map(Number))} – ${timeLabel(...r.endTime.split(":").map(Number))}`;
+  detailOverlay.classList.add("is-open");
+}
+closeDetailBtn.addEventListener("click", () => detailOverlay.classList.remove("is-open"));
+detailOverlay.addEventListener("click", (e) => { if(e.target === detailOverlay) detailOverlay.classList.remove("is-open"); });
+
+deleteReservationBtn.addEventListener("click", async () => {
+  if(!activeDetailId) return;
+  try{
+    await deleteDoc(doc(db, "reservations", activeDetailId));
+    detailOverlay.classList.remove("is-open");
+  } catch(err){
+    console.error(err);
+    alert("No se pudo cancelar la reserva.");
+  }
+});
+
+/* ============ Reloj: refresca la línea "ahora" y el estado cada minuto ============ */
+setInterval(renderAll, 60 * 1000);
+
+  </script>
 </body>
 </html>
