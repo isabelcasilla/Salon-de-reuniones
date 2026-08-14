@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sala Norte · Tablero de reservas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div class="app">
+
+    <!-- ===== Barra lateral de estado ===== -->
+    <aside class="status-rail">
+      <div class="brand">
+        <span class="brand-mark">◆</span>
+        <div>
+          <div class="brand-name">Sala Norte</div>
+          <div class="brand-sub">Salón de conferencias</div>
+        </div>
+      </div>
+
+      <div id="statusPill" class="status-pill status-pill--loading">
+        <span class="status-dot"></span>
+        <span id="statusLabel">Cargando…</span>
+      </div>
+      <div id="statusDetail" class="status-detail"></div>
+
+      <button id="newReservationBtn" class="btn-primary">+ Reservar el salón</button>
+
+      <div class="rail-divider"></div>
+
+      <div class="rail-block">
+        <div class="rail-title">Horario de oficina</div>
+        <div class="rail-value">8:00 AM — 6:00 PM</div>
+      </div>
+
+      <div class="rail-block">
+        <div class="rail-title">Próximas reservas</div>
+        <ul id="upcomingList" class="upcoming-list">
+          <li class="upcoming-empty">Sin reservas próximas</li>
+        </ul>
+      </div>
+
+      <div class="rail-footer">Se actualiza en tiempo real para todo el equipo</div>
+    </aside>
+
+    <!-- ===== Panel del calendario ===== -->
+    <main class="board">
+
+      <header class="board-header">
+        <div class="nav-controls">
+          <button id="prevBtn" class="icon-btn" aria-label="Anterior">‹</button>
+          <button id="todayBtn" class="today-btn">Hoy</button>
+          <button id="nextBtn" class="icon-btn" aria-label="Siguiente">›</button>
+        </div>
+
+        <h1 id="rangeLabel" class="range-label">—</h1>
+
+        <div class="view-toggle" role="tablist">
+          <button id="viewDayBtn" class="view-toggle-btn is-active" role="tab">Día</button>
+          <button id="viewThreeBtn" class="view-toggle-btn" role="tab">3 días</button>
+        </div>
+      </header>
+
+      <div class="grid-scroll">
+        <div id="calendarGrid" class="calendar-grid">
+          <!-- generado por app.js -->
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ===== Modal: nueva reserva ===== -->
+  <div id="modalOverlay" class="modal-overlay">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <h2 id="modalTitle">Reservar el salón</h2>
+        <button id="closeModalBtn" class="icon-btn" aria-label="Cerrar">×</button>
+      </div>
+
+      <form id="reservationForm" class="modal-form">
+        <label class="field">
+          <span>Motivo / título de la reunión</span>
+          <input type="text" id="fieldTitle" required maxlength="80" placeholder="Ej. Reunión de equipo de ventas" />
+        </label>
+
+        <label class="field">
+          <span>Reservado por</span>
+          <input type="text" id="fieldRequester" required maxlength="60" placeholder="Tu nombre" />
+        </label>
+
+        <label class="field">
+          <span>Fecha</span>
+          <input type="date" id="fieldDate" required />
+        </label>
+
+        <div class="field-row">
+          <label class="field">
+            <span>Hora de inicio</span>
+            <select id="fieldStart" required></select>
+          </label>
+          <label class="field">
+            <span>Hora de fin</span>
+            <select id="fieldEnd" required></select>
+          </label>
+        </div>
+
+        <p id="formError" class="form-error" hidden></p>
+
+        <div class="modal-actions">
+          <button type="button" id="cancelModalBtn" class="btn-secondary">Cancelar</button>
+          <button type="submit" class="btn-primary">Confirmar reserva</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== Modal: detalle de reserva ===== -->
+  <div id="detailOverlay" class="modal-overlay">
+    <div class="modal modal--sm" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h2 id="detailTitle">Reserva</h2>
+        <button id="closeDetailBtn" class="icon-btn" aria-label="Cerrar">×</button>
+      </div>
+      <div class="modal-form">
+        <div class="detail-row"><span>Reservado por</span><strong id="detailRequester"></strong></div>
+        <div class="detail-row"><span>Fecha</span><strong id="detailDate"></strong></div>
+        <div class="detail-row"><span>Horario</span><strong id="detailTime"></strong></div>
+        <div class="modal-actions">
+          <button id="deleteReservationBtn" class="btn-danger">Cancelar esta reserva</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase SDK (modular, vía CDN) -->
+  <script type="module" src="firebase-config.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
